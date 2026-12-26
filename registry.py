@@ -1,9 +1,19 @@
 
 import sqlite3
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
 DATABASE = Path(__file__).with_name("vap_registry.db")
+
+PROTOCOL = "VAP"
+PROJECT = "VAELZHYR"
+
+VALID_STATUSES = {
+    "UNVERIFIED",
+    "ACTIVE",
+    "REVOKED"
+}
 
 
 def connect():
@@ -29,11 +39,34 @@ def initialize_registry():
         """)
 
 
-def register_identity(identifier, entity_type):
-    if not identifier.startswith("VAP:VAELZHYR:"):
-        raise ValueError("Invalid VAP identifier")
+def validate_identifier(identifier):
+    if not isinstance(identifier, str):
+        raise ValueError("Identifier must be a string")
 
-    if not entity_type or not entity_type.strip():
+    parts = identifier.split(":")
+
+    if len(parts) != 3:
+        raise ValueError("Invalid VAP identifier format")
+
+    if parts[0] != PROTOCOL or parts[1] != PROJECT:
+        raise ValueError("Invalid VAP protocol or namespace")
+
+    try:
+        parsed_uuid = uuid.UUID(parts[2])
+    except ValueError:
+        raise ValueError("Invalid UUID")
+
+    if parsed_uuid.version != 4:
+        raise ValueError("Identifier must use UUID version 4")
+
+    if str(parsed_uuid) != parts[2]:
+        raise ValueError("UUID must use canonical lowercase format")
+
+
+def register_identity(identifier, entity_type):
+    validate_identifier(identifier)
+
+    if not isinstance(entity_type, str) or not entity_type.strip():
         raise ValueError("Entity type is required")
 
     created_at = datetime.now(timezone.utc).isoformat()
@@ -64,23 +97,36 @@ def get_identity(identifier):
 
 
 def update_status(identifier, new_status):
-    allowed_statuses = {
-        "UNVERIFIED",
-        "ACTIVE",
-        "REVOKED"
-    }
-
-    if new_status not in allowed_statuses:
+    if new_status not in VALID_STATUSES:
         raise ValueError("Invalid identity status")
 
     with connect() as connection:
-        cursor = connection.execute("""
+        record = connection.execute("""
+            SELECT status FROM identities
+            WHERE identifier = ?
+        """, (identifier,)).fetchone()
+
+        if record is None:
+            return False
+
+        current_status = record["status"]
+
+        if current_status == "REVOKED":
+            return False
+
+        if current_status == new_status:
+            return True
+
+        if current_status != "UNVERIFIED":
+            return False
+
+        connection.execute("""
             UPDATE identities
             SET status = ?
             WHERE identifier = ?
         """, (new_status, identifier))
 
-        return cursor.rowcount == 1
+    return True
 
 
 if __name__ == "__main__":
