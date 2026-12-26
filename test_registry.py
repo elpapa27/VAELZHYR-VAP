@@ -1,0 +1,84 @@
+
+import unittest
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
+
+import registry
+
+
+class TestVAPRegistry(unittest.TestCase):
+
+    def setUp(self):
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.database = Path(self.temp_dir.name) / "test_registry.db"
+
+        self.patcher = patch.object(
+            registry, "DATABASE", self.database
+        )
+        self.patcher.start()
+
+        registry.initialize_registry()
+
+        self.identifier = (
+            "VAP:VAELZHYR:"
+            "550e8400-e29b-41d4-a716-446655440000"
+        )
+
+    def tearDown(self):
+        self.patcher.stop()
+        self.temp_dir.cleanup()
+
+    def test_registry_initialization(self):
+        self.assertTrue(self.database.exists())
+
+    def test_register_identity(self):
+        result = registry.register_identity(
+            self.identifier, "AI_SYSTEM"
+        )
+
+        self.assertEqual(result["identifier"], self.identifier)
+        self.assertEqual(result["entity_type"], "AI_SYSTEM")
+        self.assertEqual(result["status"], "UNVERIFIED")
+
+    def test_get_identity(self):
+        registry.register_identity(self.identifier, "AI_SYSTEM")
+        result = registry.get_identity(self.identifier)
+
+        self.assertIsNotNone(result)
+        self.assertEqual(result["identifier"], self.identifier)
+
+    def test_unknown_identity(self):
+        result = registry.get_identity("UNKNOWN")
+        self.assertIsNone(result)
+
+    def test_duplicate_identifier(self):
+        registry.register_identity(self.identifier, "AI_SYSTEM")
+
+        with self.assertRaises(Exception):
+            registry.register_identity(
+                self.identifier, "ORGANIZATION"
+            )
+
+    def test_update_status(self):
+        registry.register_identity(self.identifier, "AI_SYSTEM")
+
+        result = registry.update_status(
+            self.identifier, "ACTIVE"
+        )
+
+        self.assertTrue(result)
+        self.assertEqual(
+            registry.get_identity(self.identifier)["status"],
+            "ACTIVE"
+        )
+
+    def test_invalid_status(self):
+        with self.assertRaises(ValueError):
+            registry.update_status(
+                self.identifier, "INVALID"
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()
