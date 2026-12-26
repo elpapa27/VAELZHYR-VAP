@@ -1,6 +1,7 @@
 
 import unittest
 import tempfile
+import uuid
 from pathlib import Path
 from unittest.mock import patch
 
@@ -21,8 +22,7 @@ class TestVAPRegistry(unittest.TestCase):
         registry.initialize_registry()
 
         self.identifier = (
-            "VAP:VAELZHYR:"
-            "550e8400-e29b-41d4-a716-446655440000"
+            f"VAP:VAELZHYR:{uuid.uuid4()}"
         )
 
     def tearDown(self):
@@ -49,8 +49,7 @@ class TestVAPRegistry(unittest.TestCase):
         self.assertEqual(result["identifier"], self.identifier)
 
     def test_unknown_identity(self):
-        result = registry.get_identity("UNKNOWN")
-        self.assertIsNone(result)
+        self.assertIsNone(registry.get_identity("UNKNOWN"))
 
     def test_duplicate_identifier(self):
         registry.register_identity(self.identifier, "AI_SYSTEM")
@@ -78,6 +77,35 @@ class TestVAPRegistry(unittest.TestCase):
             registry.update_status(
                 self.identifier, "INVALID"
             )
+
+    def test_invalid_uuid(self):
+        with self.assertRaises(ValueError):
+            registry.register_identity(
+                "VAP:VAELZHYR:NOT-A-UUID",
+                "AI_SYSTEM"
+            )
+
+    def test_wrong_protocol(self):
+        with self.assertRaises(ValueError):
+            registry.register_identity(
+                f"OTHER:VAELZHYR:{uuid.uuid4()}",
+                "AI_SYSTEM"
+            )
+
+    def test_revoked_identity_cannot_be_activated(self):
+        registry.register_identity(self.identifier, "AI_SYSTEM")
+
+        registry.update_status(self.identifier, "REVOKED")
+
+        result = registry.update_status(
+            self.identifier, "ACTIVE"
+        )
+
+        self.assertFalse(result)
+        self.assertEqual(
+            registry.get_identity(self.identifier)["status"],
+            "REVOKED"
+        )
 
 
 if __name__ == "__main__":
