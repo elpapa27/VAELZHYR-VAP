@@ -11,7 +11,7 @@ def generate_identifier():
     identifier = f"{PROTOCOL}:{PROJECT}:{unique_id}"
 
     return {
-        "protocol": PROJECT,
+        "protocol": PROTOCOL,
         "identifier": identifier,
         "created_at": datetime.now(timezone.utc).isoformat(),
         "status": "UNVERIFIED"
@@ -22,3 +22,4 @@ if __name__ == "__main__":
 
     for key, value in result.items():
         print(f"{key}: {value}")
+
