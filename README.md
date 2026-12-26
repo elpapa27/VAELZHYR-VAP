@@ -1,62 +1,100 @@
-# VAELZHYR-VAP
-VAELZHYR Identity Protocol: an open protocol for universal digital identity and verification.
+VAELZHYR-VAP
 
-## 1. Mission
+VAELZHYR Identity Protocol (VAP)
 
-VAELZHYR aims to develop an open protocol that allows compatible software systems and artificial intelligence applications to identify, reference and verify entities through structured digital identifiers.
+An open protocol designed for structured digital identity, interoperability, and verification.
 
-## 2. Core Principles
+1. Mission
 
-- Identity
-- Interoperability
-- Verification
-- Openness
-- Universal applicability
+VAELZHYR aims to develop an open protocol that allows compatible software systems and artificial intelligence applications to identify, reference, and verify entities through structured digital identifiers.
 
-## 3. Symbolic Identity
+2. Core Principles
 
-`⟬ VØR-7HΛX-∞NØX ⟭`
+* Identity
+* Interoperability
+* Verification
+* Openness
+* Universal applicability
 
-## 4. Technical Identifier
+3. Symbolic Identity
 
-`VAP:VAELZHYR:0001`
+⟬ VØR-7HΛX-∞NØX ⟭
 
-Future identifiers will use globally unique identifiers (UUIDs) to reduce duplication.
+This symbolic identity represents the VAELZHYR project.
 
-## 5. Verification System
+It is not a cryptographic identifier or proof of authenticity.
 
-A compatible system should:
+4. Technical Identifier
 
-1. Read the technical identifier.
+VAP identifiers follow this canonical structure:
+
+VAP:VAELZHYR:<UUID>
+
+Example:
+
+VAP:VAELZHYR:550e8400-e29b-41d4-a716-446655440000
+
+Identifier standard: UUID version 4.
+
+Each identity receives a unique identifier intended to reduce the possibility of duplication.
+
+5. Entity Types
+
+VAP is designed to support identities representing:
+
+* People
+* Animals
+* Objects
+* Organizations
+* Artificial intelligence systems
+* Digital entities
+
+Entity types are recorded separately from the identifier.
+
+6. Verification System
+
+A compatible implementation is designed to:
+
+1. Read a VAP identifier.
 2. Locate its registry record.
-3. Verify its digital signature.
-4. Check whether the identity is valid, revoked or unknown.
+3. Obtain its public verification key.
+4. Verify its digital signature.
+5. Check its registration status.
 
-A symbolic code alone does not prove authenticity.
+An identifier alone does not prove authenticity.
 
-## 6. Universal Scope
+Current status: Registry and cryptographic verification are planned features and are not yet implemented.
 
-The protocol is designed to support identifiers for:
+7. Identity Status
 
-- People
-- Animals
-- Objects
-- Organizations
-- Artificial intelligence systems
-- Digital entities
+VAP defines three identity statuses:
 
-## 7. Development Roadmap
+* UNVERIFIED
+* ACTIVE
+* REVOKED
 
-- V0.1: Founding document.
-- V0.2: Identifier structure.
-- V0.3: Registry system.
-- V0.4: Cryptographic verification.
-- V1.0: Stable public specification.
+8. Development Roadmap
 
-## 8. Founder
+* V0.1: Founding document and initial prototype.
+* V0.2: UUID-based identifier specification.
+* V0.3: Registry implementation.
+* V0.4: Cryptographic verification.
+* V1.0: Stable public specification.
+
+9. Founder
 
 Roberto Fuentes Cruz.
 
-## 9. Official Principle
+10. Official Principle
 
-**VAELZHYR: Identity, Interoperability, Verification.**
+VAELZHYR: Identity. Interoperability. Verification.
+
+⸻
+
+Project: VAELZHYR
+
+Protocol: VAP
+
+Specification: V0.2
+
+Identifier Standard: UUID v4
