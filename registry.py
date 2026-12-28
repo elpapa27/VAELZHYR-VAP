@@ -4,6 +4,8 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
+from crypto.crypto import verify_signature
+
 DATABASE = Path(__file__).with_name("vap_registry.db")
 
 PROTOCOL = "VAP"
@@ -34,9 +36,28 @@ def initialize_registry():
                         'UNVERIFIED',
                         'ACTIVE',
                         'REVOKED'
-                    ))
+                    )),
+                public_key BLOB,
+                signature BLOB
             )
         """)
+
+        columns = {
+            row["name"]
+            for row in connection.execute(
+                "PRAGMA table_info(identities)"
+            )
+        }
+
+        if "public_key" not in columns:
+            connection.execute(
+                "ALTER TABLE identities ADD COLUMN public_key BLOB"
+            )
+
+        if "signature" not in columns:
+            connection.execute(
+                "ALTER TABLE identities ADD COLUMN signature BLOB"
+            )
 
 
 def validate_identifier(identifier):
@@ -63,24 +84,45 @@ def validate_identifier(identifier):
         raise ValueError("UUID must use canonical lowercase format")
 
 
-def register_identity(identifier, entity_type):
+def register_identity(
+    identifier,
+    entity_type,
+    public_key=None,
+    signature=None
+):
     validate_identifier(identifier)
 
     if not isinstance(entity_type, str) or not entity_type.strip():
         raise ValueError("Entity type is required")
+
+    if (public_key is None) != (signature is None):
+        raise ValueError("Public key and signature must be provided together")
+
+    if public_key is not None:
+        if not isinstance(public_key, bytes):
+            raise ValueError("Public key must be bytes")
+
+        if not isinstance(signature, bytes):
+            raise ValueError("Signature must be bytes")
+
+        if not verify_signature(identifier, signature, public_key):
+            raise ValueError("Invalid identity signature")
 
     created_at = datetime.now(timezone.utc).isoformat()
 
     with connect() as connection:
         connection.execute("""
             INSERT INTO identities
-            (identifier, entity_type, created_at, status)
-            VALUES (?, ?, ?, ?)
+            (identifier, entity_type, created_at, status,
+             public_key, signature)
+            VALUES (?, ?, ?, ?, ?, ?)
         """, (
             identifier,
             entity_type.strip(),
             created_at,
-            "UNVERIFIED"
+            "UNVERIFIED",
+            public_key,
+            signature
         ))
 
     return get_identity(identifier)
@@ -96,9 +138,42 @@ def get_identity(identifier):
     return dict(record) if record else None
 
 
+def activate_identity(identifier):
+    identity = get_identity(identifier)
+
+    if identity is None:
+        return False
+
+    if identity["status"] != "UNVERIFIED":
+        return False
+
+    public_key = identity["public_key"]
+    signature = identity["signature"]
+
+    if not public_key or not signature:
+        return False
+
+    if not verify_signature(identifier, signature, public_key):
+        return False
+
+    with connect() as connection:
+        cursor = connection.execute("""
+            UPDATE identities
+            SET status = 'ACTIVE'
+            WHERE identifier = ?
+            AND status = 'UNVERIFIED'
+        """, (identifier,))
+
+        return cursor.rowcount == 1
+
+
 def update_status(identifier, new_status):
     if new_status not in VALID_STATUSES:
         raise ValueError("Invalid identity status")
+
+    # Activation must use cryptographic verification.
+    if new_status == "ACTIVE":
+        return False
 
     with connect() as connection:
         record = connection.execute("""
@@ -117,7 +192,7 @@ def update_status(identifier, new_status):
         if current_status == new_status:
             return True
 
-        if current_status != "UNVERIFIED":
+        if new_status != "REVOKED":
             return False
 
         connection.execute("""
