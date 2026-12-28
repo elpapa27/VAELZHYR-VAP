@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-from crypto.crypto import verify_signature
+from crypto import verify_signature
 
 DATABASE = Path(__file__).with_name("vap_registry.db")
 
