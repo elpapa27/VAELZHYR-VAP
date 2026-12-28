@@ -1,0 +1,56 @@
+
+import unittest
+
+from crypto.crypto import (
+    generate_key_pair,
+    sign_identity,
+    verify_signature,
+)
+
+
+class TestCrypto(unittest.TestCase):
+
+    def test_generate_key_pair(self):
+        private_key, public_key = generate_key_pair()
+
+        self.assertTrue(private_key.startswith(b"-----BEGIN"))
+        self.assertTrue(public_key.startswith(b"-----BEGIN"))
+
+    def test_valid_signature(self):
+        private_key, public_key = generate_key_pair()
+        identifier = "VAP:VAELZHYR:0001"
+
+        signature = sign_identity(identifier, private_key)
+
+        self.assertTrue(
+            verify_signature(identifier, signature, public_key)
+        )
+
+    def test_invalid_signature(self):
+        private_key, public_key = generate_key_pair()
+        identifier = "VAP:VAELZHYR:0001"
+
+        signature = sign_identity(identifier, private_key)
+
+        self.assertFalse(
+            verify_signature(
+                "VAP:VAELZHYR:0002",
+                signature,
+                public_key,
+            )
+        )
+
+    def test_wrong_public_key(self):
+        private_key, public_key = generate_key_pair()
+        _, another_public_key = generate_key_pair()
+
+        identifier = "VAP:VAELZHYR:0001"
+        signature = sign_identity(identifier, private_key)
+
+        self.assertFalse(
+            verify_signature(identifier, signature, another_public_key)
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
