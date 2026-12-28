@@ -1,3 +1,4 @@
+
 import unittest
 import tempfile
 import uuid
@@ -5,6 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import registry
+from crypto import generate_key_pair, sign_identity
 
 
 class TestVAPRegistry(unittest.TestCase):
@@ -20,9 +22,7 @@ class TestVAPRegistry(unittest.TestCase):
 
         registry.initialize_registry()
 
-        self.identifier = (
-            f"VAP:VAELZHYR:{uuid.uuid4()}"
-        )
+        self.identifier = f"VAP:VAELZHYR:{uuid.uuid4()}"
 
     def tearDown(self):
         self.patcher.stop()
@@ -59,11 +59,17 @@ class TestVAPRegistry(unittest.TestCase):
             )
 
     def test_update_status(self):
-        registry.register_identity(self.identifier, "AI_SYSTEM")
+        private_key, public_key = generate_key_pair()
+        signature = sign_identity(self.identifier, private_key)
 
-        result = registry.update_status(
-            self.identifier, "ACTIVE"
+        registry.register_identity(
+            self.identifier,
+            "AI_SYSTEM",
+            public_key,
+            signature
         )
+
+        result = registry.activate_identity(self.identifier)
 
         self.assertTrue(result)
         self.assertEqual(
@@ -93,7 +99,6 @@ class TestVAPRegistry(unittest.TestCase):
 
     def test_revoked_identity_cannot_be_activated(self):
         registry.register_identity(self.identifier, "AI_SYSTEM")
-
         registry.update_status(self.identifier, "REVOKED")
 
         result = registry.update_status(
