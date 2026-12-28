@@ -1,3 +1,4 @@
+
 import unittest
 import tempfile
 import uuid
@@ -6,6 +7,7 @@ from unittest.mock import patch
 
 import registry
 from verify import verify_identity
+from crypto import generate_key_pair, sign_identity
 
 
 class TestVAPVerification(unittest.TestCase):
@@ -62,8 +64,17 @@ class TestVAPVerification(unittest.TestCase):
         self.assertFalse(result["verified"])
 
     def test_active_identity(self):
-        registry.register_identity(self.identifier, "AI_SYSTEM")
-        registry.update_status(self.identifier, "ACTIVE")
+        private_key, public_key = generate_key_pair()
+        signature = sign_identity(self.identifier, private_key)
+
+        registry.register_identity(
+            self.identifier,
+            "AI_SYSTEM",
+            public_key,
+            signature
+        )
+
+        registry.activate_identity(self.identifier)
 
         result = verify_identity(self.identifier)
 
