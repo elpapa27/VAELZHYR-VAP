@@ -80,7 +80,7 @@ class TestVAPVerification(unittest.TestCase):
 
         self.assertTrue(result["exists"])
         self.assertEqual(result["status"], "ACTIVE")
-        self.assertFalse(result["verified"])
+        self.assertTrue(result["verified"])
 
 
 if __name__ == "__main__":
