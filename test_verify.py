@@ -74,7 +74,7 @@ class TestVAPVerification(unittest.TestCase):
             signature
         )
 
-        activation_result = registry.activate_identity(self.identifier)
+activation_result = registry.activate_identity(self.identifier)
 
 self.assertTrue(
     activation_result,
