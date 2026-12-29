@@ -1,4 +1,3 @@
-
 import unittest
 import tempfile
 import uuid
@@ -74,12 +73,12 @@ class TestVAPVerification(unittest.TestCase):
             signature
         )
 
-activation_result = registry.activate_identity(self.identifier)
+        activation_result = registry.activate_identity(self.identifier)
 
-self.assertTrue(
-    activation_result,
-    "Identity activation failed: cryptographic verification rejected the signature."
-)
+        self.assertTrue(
+            activation_result,
+            "Identity activation failed: cryptographic verification rejected the signature."
+        )
 
         result = verify_identity(self.identifier)
 
