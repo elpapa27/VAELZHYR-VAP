@@ -2,13 +2,13 @@ VAELZHYR-VAP
 
 VAELZHYR Identity Protocol (VAP)
 
-An open protocol designed for structured digital identity, interoperability, and verification.
+An open protocol designed for structured digital identity, interoperability, and cryptographic verification.
 
-1. Mission
+Mission
 
-VAELZHYR aims to develop an open protocol that allows compatible software systems and artificial intelligence applications to identify, reference, and verify entities through structured digital identifiers.
+VAELZHYR aims to develop an open protocol that allows compatible software systems and artificial intelligence applications to identify, reference, register, and verify entities through structured digital identifiers.
 
-2. Core Principles
+Core Principles
 
 * Identity
 * Interoperability
@@ -16,7 +16,7 @@ VAELZHYR aims to develop an open protocol that allows compatible software system
 * Openness
 * Universal applicability
 
-3. Symbolic Identity
+Symbolic Identity
 
 ⟬ VØR-7HΛX-∞NØX ⟭
 
@@ -24,7 +24,7 @@ This symbolic identity represents the VAELZHYR project.
 
 It is not a cryptographic identifier or proof of authenticity.
 
-4. Technical Identifier
+Technical Identifier
 
 VAP identifiers follow this canonical structure:
 
@@ -36,9 +36,9 @@ VAP:VAELZHYR:550e8400-e29b-41d4-a716-446655440000
 
 Identifier standard: UUID version 4.
 
-Each identity receives a unique identifier intended to reduce the possibility of duplication.
+Each identity receives a unique identifier designed to reduce the possibility of duplication.
 
-5. Entity Types
+Entity Types
 
 VAP is designed to support identities representing:
 
@@ -51,7 +51,18 @@ VAP is designed to support identities representing:
 
 Entity types are recorded separately from the identifier.
 
-6. Verification System
+Verification System
+
+The current prototype includes:
+
+* Structured identity registration.
+* SQLite-based identity registry.
+* Ed25519 cryptographic key generation.
+* Digital identity signing.
+* Public-key signature verification.
+* Identity activation.
+* Identity status management.
+* Revocation support.
 
 A compatible implementation is designed to:
 
@@ -63,9 +74,7 @@ A compatible implementation is designed to:
 
 An identifier alone does not prove authenticity.
 
-Current status: Registry and cryptographic verification are planned features and are not yet implemented.
-
-7. Identity Status
+Identity Status
 
 VAP defines three identity statuses:
 
@@ -73,19 +82,34 @@ VAP defines three identity statuses:
 * ACTIVE
 * REVOKED
 
-8. Development Roadmap
+Testing
+
+The current automated test suite includes 20 passing unit tests covering:
+
+* Identifier generation.
+* UUID validation.
+* Registry operations.
+* Identity registration.
+* Cryptographic signing.
+* Signature verification.
+* Identity activation.
+* Identity revocation.
+
+Continuous integration is configured through GitHub Actions.
+
+Development Roadmap
 
 * V0.1: Founding document and initial prototype.
 * V0.2: UUID-based identifier specification.
 * V0.3: Registry implementation.
 * V0.4: Cryptographic verification.
-* V1.0: Stable public specification.
+* V1.0: Stable public specification and interoperability release.
 
-9. Founder
+Founder
 
 Roberto Fuentes Cruz.
 
-10. Official Principle
+Official Principle
 
 VAELZHYR: Identity. Interoperability. Verification.
 
